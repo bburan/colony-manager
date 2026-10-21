@@ -17,6 +17,14 @@ no visible effect is left out.
 If something on a page does not match what the rest of this help says,
 check here first: the behaviour probably changed.
 
+## 2026-10-21
+
+**ABRpresto thresholds on ABR files.** ABR I/O runs have a new
+*ABRpresto Thresholds* view showing the thresholds ABRpresto estimated
+automatically, next to the existing manually picked *Thresholds*. It
+only shows results for runs that ABRpresto has been run on. See
+[CFTS data](/help/mmm-db-cfts).
+
 ## 2026-10-14
 
 **Filter the dashboard's recently completed events.** The *Recently

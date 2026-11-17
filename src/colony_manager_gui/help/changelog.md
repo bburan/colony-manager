@@ -31,6 +31,20 @@ events are collapsible sections on the right: images and unmatched
 images start open, files and events closed — click a title to open it.
 See [The ear page](/help/ear-detail).
 
+**ABR adaptation recordings.** ABR adaptation runs can now be added as a
+data type. Their files offer waveform, overlay, train and EEG spectrum
+PDFs, plus a *Trials* table (trains averaged and rejected) and a
+*Stimulus* table (bursts per train, rate, duration). An administrator
+needs to add the data type under Settings → Data Types before these
+files are picked up. See [CFTS data](/help/mmm-db-cfts).
+
+**Stimulus checks for MLR/LLR and EFR.** MLR/LLR files have a new
+*Stimulus PDF* showing what the monitor microphone recorded. On EFR
+files, *Stimulus SPL PDF* is replaced by a *Mic spectrum PDF* and a
+*Stimulus level* table comparing the measured level with the requested
+one. These buttons only work once the separate stimulus-check
+processing step has been run on a recording.
+
 ## 2026-10-21
 
 **ABRpresto thresholds on ABR files.** ABR I/O runs have a new

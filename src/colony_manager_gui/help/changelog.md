@@ -17,6 +17,20 @@ no visible effect is left out.
 If something on a page does not match what the rest of this help says,
 check here first: the behaviour probably changed.
 
+## 2026-11-17
+
+**Jump straight to an ear.** Typing an animal ID with `L` or `R` on the
+end — `B032-1L` — in the navigation bar's search box lists that
+animal's left or right ear first, so pressing Enter opens it. The rest
+must be the animal's full ID; `G020-1 left` still works too. See
+[Finding your way around](/help/navigation).
+
+**The ear page is laid out like the animal page.** The ear, animal and
+notes cards now run down the left. Images, unmatched images, files and
+events are collapsible sections on the right: images and unmatched
+images start open, files and events closed — click a title to open it.
+See [The ear page](/help/ear-detail).
+
 ## 2026-10-21
 
 **ABRpresto thresholds on ABR files.** ABR I/O runs have a new

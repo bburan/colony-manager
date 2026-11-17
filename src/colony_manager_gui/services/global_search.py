@@ -4,9 +4,10 @@ Adding a new searchable entity type means one more block in
 :func:`search` (query + result-building) plus a route entry in
 ``main.py``'s ``_SEARCH_ROUTES`` — no changes to the navbar/JS.
 """
+import re
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from colony_manager.models import Animal, Cage, Ear, Study
@@ -21,6 +22,12 @@ _KIND_WORDS = {
     'ear': 'ear', 'ears': 'ear',
 }
 _SIDE_WORDS = {'left': 'Left', 'right': 'Right'}
+
+# Ear shorthand: an animal ID with the side letter glued on, e.g.
+# "B032-1L" / "b032-1r". Only honored when the prefix is exactly an
+# existing animal's ID (see :func:`_ear_shorthand`).
+_EAR_SHORTHAND = re.compile(r'^(?P<animal>\S+?)(?P<side>[LR])$', re.IGNORECASE)
+_SIDE_LETTERS = {'l': 'Left', 'r': 'Right'}
 
 
 @dataclass
@@ -69,6 +76,30 @@ def _parse_query(q: str) -> tuple[str, str | None, str | None]:
     return id_query, kind, side
 
 
+def _ear_shorthand(session: Session, q: str) -> Ear | None:
+    """Resolve 'B032-1L'-style shorthand to that animal's left/right ear.
+
+    The prefix must match an animal's ID exactly (case-insensitively),
+    not as a substring: otherwise 'B032-1L' would also pull in the ears
+    of B032-10, B032-11, ... and an ID that merely ends in L/R would get
+    misread as shorthand. Returns None when the query isn't shorthand
+    or the animal has no ear on that side.
+    """
+    m = _EAR_SHORTHAND.match(q)
+    if not m:
+        return None
+    side = _SIDE_LETTERS[m['side'].lower()]
+    return session.scalars(
+        select(Ear)
+        .join(Animal, Ear.animal_id == Animal.id)
+        .where(func.lower(Animal.custom_id) == m['animal'].lower())
+        .where(Ear.side == side)
+        .options(joinedload(Ear.animal))
+        .order_by(Animal.custom_id)
+        .limit(1)
+    ).first()
+
+
 def search(session: Session, q: str, *, limit: int = 6) -> list[SearchResult]:
     """Case-insensitive substring match across Animal/Cage/Study/Ear.
 
@@ -79,6 +110,11 @@ def search(session: Session, q: str, *, limit: int = 6) -> list[SearchResult]:
     lookup), up to ``limit`` matches each. Narrowing to one type also
     means only that one query runs, instead of all four.
 
+    A single-word query of an animal ID with 'L'/'R' appended
+    ('B032-1L') is ear shorthand — see :func:`_ear_shorthand`. That ear
+    is listed first, so Enter jumps straight to it, ahead of whatever
+    the raw query matches as a plain substring.
+
     Empty/whitespace ``q`` returns ``[]`` so the dropdown stays empty
     until the user types.
     """
@@ -88,6 +124,10 @@ def search(session: Session, q: str, *, limit: int = 6) -> list[SearchResult]:
     id_query, kind, side = _parse_query(q)
     pattern = f'%{id_query}%'
     results: list[SearchResult] = []
+
+    shorthand_ear = _ear_shorthand(session, q) if kind is None else None
+    if shorthand_ear is not None:
+        results.append(_ear_result(shorthand_ear))
 
     if kind in (None, 'animal'):
         animals = session.scalars(
@@ -133,8 +173,12 @@ def search(session: Session, q: str, *, limit: int = 6) -> list[SearchResult]:
             stmt.order_by(Animal.custom_id, Ear.side).limit(limit)
         ).all()
         results += [
-            SearchResult('ear', e.id, f'{e.animal.custom_id} — {e.side}', 'Ear')
-            for e in ears
+            _ear_result(e) for e in ears
+            if shorthand_ear is None or e.id != shorthand_ear.id
         ]
 
     return results
+
+
+def _ear_result(ear: Ear) -> SearchResult:
+    return SearchResult('ear', ear.id, f'{ear.animal.custom_id} — {ear.side}', 'Ear')

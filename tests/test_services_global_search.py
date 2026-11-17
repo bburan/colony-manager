@@ -197,3 +197,45 @@ def test_all_keyword_tokens_falls_back_to_raw_query(db_session):
     cage = make_cage(db_session, custom_id='cage left')
     results = search(db_session, 'cage left')
     assert any(r.id == cage.id and r.kind == 'cage' for r in results)
+
+
+# ---------------------------------------------------------------------------
+# Ear shorthand ('B032-1L')
+# ---------------------------------------------------------------------------
+
+def test_ear_shorthand_jumps_to_that_side(db_session):
+    animal = make_animal(db_session, custom_id='SH1-1')
+    left_ear = make_ear(db_session, animal=animal, side='Left')
+    right_ear = make_ear(db_session, animal=animal, side='Right')
+
+    results = search(db_session, 'SH1-1L')
+    assert (results[0].kind, results[0].id) == ('ear', left_ear.id)
+
+    results = search(db_session, 'sh1-1r')
+    assert (results[0].kind, results[0].id) == ('ear', right_ear.id)
+
+
+def test_ear_shorthand_requires_exact_animal_id(db_session):
+    """'SH2-1L' must not resolve to an ear of SH2-10 — the prefix is an
+    exact ID match, not the usual substring match.
+    """
+    animal = make_animal(db_session, custom_id='SH2-10')
+    make_ear(db_session, animal=animal, side='Left')
+
+    assert search(db_session, 'SH2-1L') == []
+
+
+def test_ear_shorthand_does_not_hide_ids_ending_in_l_or_r(db_session):
+    """An animal whose ID really ends in L is still found by its ID."""
+    animal = make_animal(db_session, custom_id='SH3-1L')
+    make_ear(db_session, animal=make_animal(db_session, custom_id='SH3-1'),
+             side='Left')
+
+    results = search(db_session, 'SH3-1L')
+
+    assert results[0].kind == 'ear'
+    assert any(r.kind == 'animal' and r.id == animal.id for r in results)
+    # The shorthand ear is never listed a second time by the regular
+    # ear block.
+    ear_ids = [r.id for r in results if r.kind == 'ear']
+    assert len(ear_ids) == len(set(ear_ids))

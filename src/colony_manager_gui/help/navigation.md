@@ -26,9 +26,12 @@ an animal share an ID:
 | `G020-1 cage` | only the cage |
 | `G020-1 ear` | both ears of that animal |
 | `G020-1 left` | the left ear — `left` and `right` imply "ear" |
+| `G020-1L` | the left ear (`R` for right) — listed first, so Enter jumps to it |
 
 Hint words are stripped before matching, so a cage genuinely named
-`Cage9` is still found by typing just `Cage9`.
+`Cage9` is still found by typing just `Cage9`. Likewise the `L`/`R`
+shorthand only applies when the rest is exactly an animal's ID, so an ID
+that really ends in `L` or `R` is still listed too.
 
 ## Menus
 

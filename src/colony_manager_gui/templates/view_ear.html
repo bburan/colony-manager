@@ -17,87 +17,119 @@ Ear {{ ear.animal.custom_id }} {{ ear.side }}
 
 {% block content %}
 {% set ear_events_by_date = ear.events_by_date %}
-<div class="row g-4">
-    <div class="col-4">
-        {% include 'partials/ear_notes_card.html' %}
-    </div>
-
-    <div class="col-4">
+{% set ear_files = ear.data_files|sort(attribute='name') %}
+<div class="row mb-4">
+    {# Same shape as the animal page: summary cards on the left, the
+       long lists in an accordion on the right. #}
+    <div class="col-12 col-lg-4">
         {% include 'partials/ear_histology_card.html' %}
-    </div>
 
-    <div class="col-4">
         <div class="card shadow-sm mb-4">
-            <div class="card-header">
-                <h2 class="h6 fw-bold text-uppercase mb-0"><a href="{{ url_for('animals.view_animal', animal_id=ear.animal.id) }}">Animal</a></h2>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">Animal</h2>
+                <a class="btn btn-sm btn-icon"
+                   href="{{ url_for('animals.view_animal', animal_id=ear.animal.id) }}"
+                   data-bs-toggle="tooltip"
+                   data-bs-placement="top"
+                   title="Go to {{ ear.animal.display_id }}"><i class="fas fa-arrow-up-right-from-square"></i></a>
             </div>
             <div class="card-body">
                 {% set animal = ear.animal %}
                 {% include "partials/animal_detail_card.html" %}
             </div>
         </div>
+
+        {% include 'partials/ear_notes_card.html' %}
     </div>
-</div>
 
-{% if ear_events_by_date %}
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card shadow-sm">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold text-uppercase mb-0">Events</h2>
-            </div>
-            <div class="card-body">
-                {{ macros.render_event_list(ear_events_by_date) }}
-            </div>
-        </div>
-    </div>
-</div>
-{% endif %}
-
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card shadow-sm">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold text-uppercase mb-0">Files</h2>
-                <button type="button"
-                        class="btn btn-sm btn-outline-primary"
-                        title="Upload files to this ear"
-                        hx-get="{{ url_for('data_files.upload_modal',
-                                           target_type='ear',
-                                           target_id=ear.id) }}"
-                        hx-target="#modalBody">
-                    <i class="fas fa-upload me-1"></i> Upload
-                </button>
-            </div>
-            <div class="card-body">
-                {% with files=ear.data_files|sort(attribute='name'), animal=ear.animal %}
-                    {% include 'partials/entity_data_files.html' %}
-                {% endwith %}
-            </div>
-        </div>
-    </div>
-</div>
-
-{% include 'partials/ear_unmatched_images.html' %}
-
-<div class="row">
-    <div class="col-12">
-        <div class="card shadow-sm">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold text-uppercase mb-0">Images</h2>
-                <button
-                    hx-get="{{ url_for('histology.create_confocal_images_modal', ear_id=ear.id) }}"
-                    hx-target="#modalBody"
-                    title="Add images"
-                    class="btn btn-sm btn-icon">
-                    <span class="fa-icon-badge"><i class="fas fa-camera"></i><i class="fas fa-plus fa-badge"></i></span></button>
+    <div class="col-12 col-lg-8">
+        <div class="accordion" id="earDetailAccordion">
+            {# --- Images: the main content of an ear, so open by default --- #}
+            <div class="accordion-item shadow-sm mb-3">
+                <h2 class="accordion-header" id="headingEarImages">
+                    <button class="accordion-button" type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapseEarImages"
+                            aria-expanded="true"
+                            aria-controls="collapseEarImages">
+                        <i class="fas fa-microscope me-2"></i> Images
+                    </button>
+                </h2>
+                <div id="collapseEarImages" class="accordion-collapse collapse show"
+                     aria-labelledby="headingEarImages">
+                    <div class="accordion-body">
+                        <div class="d-flex justify-content-end mb-2">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    title="Add images"
+                                    hx-get="{{ url_for('histology.create_confocal_images_modal', ear_id=ear.id) }}"
+                                    hx-target="#modalBody">
+                                <i class="fas fa-camera me-1"></i> Add Images
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            {% include 'partials/confocal_image_table.html' %}
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="card-body table-responsive">
-                {% include 'partials/confocal_image_table.html' %}
+            {% include 'partials/ear_unmatched_images.html' %}
+
+            {# --- Files --- #}
+            <div class="accordion-item shadow-sm mb-3">
+                <h2 class="accordion-header" id="headingEarFiles">
+                    <button class="accordion-button collapsed" type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapseEarFiles"
+                            aria-expanded="false"
+                            aria-controls="collapseEarFiles">
+                        <i class="fas fa-images me-2"></i> Files
+                    </button>
+                </h2>
+                <div id="collapseEarFiles" class="accordion-collapse collapse"
+                     aria-labelledby="headingEarFiles">
+                    <div class="accordion-body">
+                        <div class="d-flex justify-content-end mb-2">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    title="Upload files to this ear"
+                                    hx-get="{{ url_for('data_files.upload_modal',
+                                                       target_type='ear',
+                                                       target_id=ear.id) }}"
+                                    hx-target="#modalBody">
+                                <i class="fas fa-upload me-1"></i> Upload
+                            </button>
+                        </div>
+                        {% with files=ear_files, animal=ear.animal %}
+                            {% include 'partials/entity_data_files.html' %}
+                        {% endwith %}
+                    </div>
+                </div>
             </div>
+
+            {# --- Events: collapsed, since the ear page is mostly about
+                   histology and the list can be long --- #}
+            {% if ear_events_by_date %}
+            <div class="accordion-item shadow-sm mb-3">
+                <h2 class="accordion-header" id="headingEarEvents">
+                    <button class="accordion-button collapsed" type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapseEarEvents"
+                            aria-expanded="false"
+                            aria-controls="collapseEarEvents">
+                        <i class="fas fa-calendar-alt me-2"></i> Events
+                    </button>
+                </h2>
+                <div id="collapseEarEvents" class="accordion-collapse collapse"
+                     aria-labelledby="headingEarEvents">
+                    <div class="accordion-body">
+                        {{ macros.render_event_list(ear_events_by_date) }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
 </div>
 {% endblock %}
-

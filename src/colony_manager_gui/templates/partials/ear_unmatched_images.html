@@ -9,24 +9,28 @@
 <div id="ear-unmatched-images"{% if oob %} hx-swap-oob="outerHTML"{% endif %}>
 {% set unmatched_confocal = ear.unmatched_confocal_files %}
 {% if unmatched_confocal %}
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card shadow-sm">
-            <div class="card-header">
-                <h2 class="h6 fw-bold text-uppercase mb-0">
-                    Unmatched Images
-                    <span class="badge bg-secondary ms-2">{{ unmatched_confocal|length }}</span>
-                </h2>
-                <small class="text-muted">
-                    Files that mention this ear but didn't link to a configured ConfocalImage row
-                    (likely an unknown frequency or image type).
-                </small>
-            </div>
-            <div class="card-body">
-                {% with files=unmatched_confocal, animal=ear.animal %}
-                    {% include 'partials/entity_data_files.html' %}
-                {% endwith %}
-            </div>
+{# An accordion item in view_ear.html's right-hand column. Open by
+   default: unlike the other sections it is asking for attention. #}
+<div class="accordion-item shadow-sm mb-3">
+    <h2 class="accordion-header" id="headingEarUnmatched">
+        <button class="accordion-button" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#collapseEarUnmatched"
+                aria-expanded="true"
+                aria-controls="collapseEarUnmatched">
+            <i class="fas fa-triangle-exclamation text-warning me-2"></i> Unmatched Images
+        </button>
+    </h2>
+    <div id="collapseEarUnmatched" class="accordion-collapse collapse show"
+         aria-labelledby="headingEarUnmatched">
+        <div class="accordion-body">
+            <p class="text-muted small">
+                Files that mention this ear but didn't link to a configured ConfocalImage row
+                (likely an unknown frequency or image type).
+            </p>
+            {% with files=unmatched_confocal, animal=ear.animal %}
+                {% include 'partials/entity_data_files.html' %}
+            {% endwith %}
         </div>
     </div>
 </div>

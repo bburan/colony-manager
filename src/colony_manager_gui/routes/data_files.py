@@ -366,6 +366,20 @@ def upload_files(target_type, target_id):
     return redirect(detail_url)
 
 
+@data_files_bp.route('/data/<int:data_id>/delete', methods=['POST'])
+def delete_file(data_id):
+    """Delete an uploaded file (row + file on disk)."""
+    data_file = get_or_404(Data, data_id)
+    name = data_file.name
+    try:
+        upload_service.delete_data_file(db.session, data_file)
+    except upload_service.UploadError as exc:
+        flash(str(exc), 'danger')
+    else:
+        flash(f'Deleted {name}.', 'success')
+    return redirect(request.referrer or url_for('animals.list_animals'))
+
+
 def _cleanup_paths(paths):
     """Best-effort removal of files written by a partially-failed batch."""
     for p in paths:

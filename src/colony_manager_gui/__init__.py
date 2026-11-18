@@ -277,6 +277,10 @@ def create_app():
     from colony_manager_gui.services.text_notes import is_viewable
     app.jinja_env.globals['text_note_viewable'] = is_viewable
 
+    # Puts a delete button on uploaded files (data_file_popup_content.html).
+    from colony_manager_gui.services.uploads import is_deletable
+    app.jinja_env.globals['data_file_deletable'] = is_deletable
+
     # Return the scoped session to the registry at the end of each
     # request. Mirrors what Flask-SQLAlchemy used to do for us, but
     # against the unified ``colony_manager.db`` session.

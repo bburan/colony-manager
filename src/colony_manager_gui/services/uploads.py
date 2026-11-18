@@ -94,6 +94,55 @@ class UploadError(Exception):
 
 
 # ---------------------------------------------------------------------------
+# Deletion
+# ---------------------------------------------------------------------------
+
+def is_deletable(data_file: Data) -> bool:
+    """Whether ``data_file`` may be deleted from the UI.
+
+    Nothing on a ``Data`` row records whether it was uploaded or synced,
+    so the upload-capable DataType is the proxy: those are the types the
+    app itself writes files for. Instrument data (synced, not
+    upload-capable) is never deletable here.
+    """
+    if not data_file.datatype.description_class:
+        return False
+    try:
+        cls = load_description_class(data_file.datatype.description_class)
+    except Exception:
+        return False
+    return is_upload_capable(cls)
+
+
+def delete_data_file(session: Session, data_file: Data) -> None:
+    """Delete ``data_file``'s row and its file on disk, then commit.
+
+    The file must go too, or the next sync would re-ingest it. The row
+    delete is flushed first so a DB failure leaves the file in place; a
+    file already missing from disk is not an error.
+    """
+    if not is_deletable(data_file):
+        raise UploadError(f'{data_file.name} is not an uploaded file.')
+
+    base = os.path.realpath(data_file.location.base_path)
+    candidate = safe_join(base, data_file.relative_path)
+    full = os.path.realpath(candidate) if candidate else None
+    if full is None or os.path.commonpath([base, full]) != base:
+        raise UploadError(f'Refusing to delete {data_file.name}: path '
+                          f'escapes its data location.')
+
+    session.delete(data_file)
+    session.flush()
+    try:
+        if os.path.isfile(full):
+            os.remove(full)
+    except OSError as exc:
+        session.rollback()
+        raise UploadError(f'Could not delete {full}: {exc}') from exc
+    session.commit()
+
+
+# ---------------------------------------------------------------------------
 # Candidate filtering (drives the modal's Type / Location dropdowns)
 # ---------------------------------------------------------------------------
 

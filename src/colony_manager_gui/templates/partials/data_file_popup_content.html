@@ -64,4 +64,15 @@
         </button>
     </form>
     {% endif %}
+    {% if data_file_deletable(data_file) %}
+    <form action="{{ url_for('data_files.delete_file', data_id=data_file.id) }}"
+          method="POST" class="ms-auto"
+          onsubmit="return confirm({{ ('Delete ' ~ data_file.name ~ '? The file will be removed from disk. This cannot be undone.')|tojson|forceescape }});">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-danger"
+                data-bs-toggle="tooltip" title="Delete file">
+            <i class="fas fa-trash fa-xs"></i>
+        </button>
+    </form>
+    {% endif %}
 </div>

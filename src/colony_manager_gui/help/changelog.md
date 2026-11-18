@@ -25,6 +25,14 @@ is removed from the storage along with its record — this cannot be
 undone. Instrument data that arrives by sync cannot be deleted this
 way. See [Working with data files](/help/data-files).
 
+**See an animal's procedures at a glance.** A new Timeline table at the
+top of the animal page lists each run of a procedure — same procedure,
+target, side and tags — with its first and last date, how many times it
+was done and over how many days. Another procedure in between starts a
+new row, so behavior before and after a surgery shows as two runs either
+side of it. Only completed events are counted. See
+[The animal page](/help/animal-detail).
+
 ## 2026-11-17
 
 **Jump straight to an ear.** Typing an animal ID with `L` or `R` on the

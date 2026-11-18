@@ -11,7 +11,8 @@ see_also: unmatched-data, unrated-data, settings-datatypes, animal-detail
 Experimental data lives on the lab's storage, not in Colony Manager. What
 the app keeps is a **record** of each file: where it is, what kind of data
 it is, which animal, ear, event or image it belongs to, and what has been
-done with it. Nothing here moves, renames or deletes your data.
+done with it. Nothing here moves, renames or deletes your data — apart
+from deleting a file you uploaded, below.
 
 File rows look the same everywhere they appear — the animal page, the ear
 page, the study page, the review lists — so this topic covers all of them.
@@ -35,6 +36,11 @@ Leave the name blank and the file is numbered for you — *image 1*,
 replacing it. Each file is renamed according to the same convention the
 parser expects, written into the chosen location, and linked — so an
 uploaded file and a synced file are indistinguishable afterwards.
+
+To remove an upload, open its row and click the red trash button, then
+confirm. This deletes the file from the storage as well as its record,
+and cannot be undone. The button appears on every file of a data type
+that accepts uploads; instrument data never has one.
 
 Syncs are run by an administrator from
 [Settings → Data Types](/help/settings-datatypes), or on a schedule.

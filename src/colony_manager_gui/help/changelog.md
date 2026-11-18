@@ -17,6 +17,14 @@ no visible effect is left out.
 If something on a page does not match what the rest of this help says,
 check here first: the behaviour probably changed.
 
+## 2026-11-18
+
+**Delete an uploaded file.** Files of a data type that accepts uploads
+now have a red trash button on their row. After you confirm, the file
+is removed from the storage along with its record — this cannot be
+undone. Instrument data that arrives by sync cannot be deleted this
+way. See [Working with data files](/help/data-files).
+
 ## 2026-11-17
 
 **Jump straight to an ear.** Typing an animal ID with `L` or `R` on the

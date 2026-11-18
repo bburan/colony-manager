@@ -107,6 +107,64 @@
 
     <div class="col-12 col-lg-8">
         <div class="accordion" id="animalDetailAccordion">
+            {# --- Timeline Accordion Item: one line per distinct completed
+               procedure / target / side / tags, oldest first. --- #}
+            {% set summary = animal.procedure_summary %}
+            <div class="accordion-item shadow-sm mb-3">
+                <h2 class="accordion-header" id="headingTimeline">
+                    <button class="accordion-button" type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapseTimeline"
+                            aria-expanded="true"
+                            aria-controls="collapseTimeline">
+                        <i class="fas fa-timeline me-2"></i> Timeline
+                    </button>
+                </h2>
+                <div id="collapseTimeline" class="accordion-collapse collapse show"
+                     aria-labelledby="headingTimeline">
+                    <div class="accordion-body small">
+                        {% if summary %}
+                        <div class="table-responsive">
+                        <table class="table table-sm small mb-0 align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Procedure</th>
+                                    <th>Target</th>
+                                    <th>Side</th>
+                                    <th>Tags</th>
+                                    <th>First</th>
+                                    <th>Last</th>
+                                    <th class="text-end">N</th>
+                                    <th class="text-end">Days</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in summary %}
+                                <tr>
+                                    <td class="fw-semibold">{{ row.procedure }}</td>
+                                    <td>{{ row.target }}</td>
+                                    <td>{{ row.sides|join(' & ') }}</td>
+                                    <td>
+                                        {% for tag in row.tags %}
+                                        <span class="badge bg-secondary bg-opacity-25 text-dark fw-normal">{{ tag }}</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td class="text-nowrap">{{ row.first.strftime('%b %d, %Y') }}</td>
+                                    <td class="text-nowrap">{% if row.n > 1 %}{{ row.last.strftime('%b %d, %Y') }}{% endif %}</td>
+                                    <td class="text-end">{{ row.n }}</td>
+                                    <td class="text-end">{{ row.days }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted mb-0">No completed events.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
             {# --- Files Accordion Item --- #}
             <div class="accordion-item shadow-sm mb-3">
                 <h2 class="accordion-header" id="headingFiles">

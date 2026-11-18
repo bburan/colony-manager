@@ -7,7 +7,9 @@ these), and the three Python-side collection properties on Animal
 """
 from datetime import date, timedelta
 
-from .factories import make_animal, make_event, make_procedure
+from .factories import (
+    make_animal, make_event, make_procedure, make_procedure_target,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -182,6 +184,69 @@ def test_completed_events_excludes_pending_and_sorts_ascending(db_session):
 
     completed = animal.completed_events
     assert completed == [earlier, later]
+
+
+# ---------------------------------------------------------------------------
+# Animal.procedure_summary
+# ---------------------------------------------------------------------------
+
+def test_procedure_summary_collapses_repeats_and_merges_bilateral(db_session):
+    animal = make_animal(db_session)
+    behavior = make_procedure(db_session, name='Behavior')
+    abr = make_procedure(db_session, name='ABR')
+    booth = make_procedure_target(db_session, name='Booth')
+    ear = make_procedure_target(db_session, name='Ear', requires_side=True)
+    d0 = date(2026, 1, 5)
+
+    for i in (0, 1, 3):
+        make_event(db_session, animal=animal, procedure=behavior,
+                   procedure_target=booth, scheduled_date=d0 + timedelta(days=i),
+                   completion_date=d0 + timedelta(days=i))
+    for side in ('Right', 'Left'):
+        make_event(db_session, animal=animal, procedure=abr,
+                   procedure_target=ear, side=side,
+                   scheduled_date=d0 - timedelta(days=1),
+                   completion_date=d0 - timedelta(days=1))
+    # Pending events are not in the summary.
+    make_event(db_session, animal=animal, procedure=abr,
+               procedure_target=ear, side='Left',
+               scheduled_date=d0 + timedelta(days=30))
+
+    rows = animal.procedure_summary
+    assert [(r['procedure'], r['target'], r['sides'], r['n'], r['days'])
+            for r in rows] == [
+        ('ABR', 'Ear', ['Left', 'Right'], 1, 1),
+        ('Behavior', 'Booth', [], 3, 4),
+    ]
+    assert rows[1]['first'] == d0
+    assert rows[1]['last'] == d0 + timedelta(days=3)
+
+
+def test_procedure_summary_splits_runs_at_intervening_procedure(db_session):
+    animal = make_animal(db_session)
+    behavior = make_procedure(db_session, name='Behavior')
+    surgery = make_procedure(db_session, name='Surgery')
+    booth = make_procedure_target(db_session, name='Booth')
+    d0 = date(2026, 1, 5)
+
+    def done(proc, offset):
+        d = d0 + timedelta(days=offset)
+        make_event(db_session, animal=animal, procedure=proc,
+                   procedure_target=booth, scheduled_date=d,
+                   completion_date=d)
+
+    for i in (0, 1, 2):
+        done(behavior, i)
+    done(surgery, 3)
+    for i in (5, 6):
+        done(behavior, i)
+
+    rows = animal.procedure_summary
+    assert [(r['procedure'], r['first'], r['n']) for r in rows] == [
+        ('Behavior', d0, 3),
+        ('Surgery', d0 + timedelta(days=3), 1),
+        ('Behavior', d0 + timedelta(days=5), 2),
+    ]
 
 
 # ---------------------------------------------------------------------------

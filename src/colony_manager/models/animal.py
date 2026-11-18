@@ -384,6 +384,65 @@ class Animal(VersionedModel):
             key=lambda x: x.completion_date,
         )
 
+    @property
+    def procedure_summary(self):
+        """Completed events collapsed into runs of the same
+        procedure / target / tags, ordered by first date.
+
+        A run is broken by any other procedure / target / tags
+        completed in between, so repeated behavior sessions before and
+        after a surgery come out as two runs either side of it. A
+        different event on the same day as a run's session closes the
+        run after that day.
+
+        Each row is ``{'procedure', 'target', 'sides', 'tags', 'first',
+        'last', 'n', 'days'}``. Side only counts when the target
+        requires one; within a run, sides whose dates are identical (a
+        bilateral procedure logged as a Left and a Right event) share a
+        row.
+        """
+        by_date = {}
+        for e in self.completed_events:
+            side = e.side if e.procedure_target.requires_side else None
+            key = (e.procedure.display_name, e.procedure_target.name,
+                   tuple(t.display_name for t in e.tags))
+            by_date.setdefault(e.date, {}).setdefault(key, {}) \
+                .setdefault(side, []).append(e.date)
+
+        runs = []   # [(key, {side: [dates]})]
+        open_runs = {}   # key -> index into runs, while uninterrupted
+        for d in sorted(by_date):
+            day = by_date[d]
+            for key, sides in day.items():
+                if key not in open_runs:
+                    open_runs[key] = len(runs)
+                    runs.append((key, {}))
+                run_sides = runs[open_runs[key]][1]
+                for side, dates in sides.items():
+                    run_sides.setdefault(side, []).extend(dates)
+            for key in list(open_runs):
+                if any(k != key for k in day):
+                    del open_runs[key]
+
+        rows = []
+        for (procedure, target, tags), by_side in runs:
+            merged = {}
+            for side, dates in by_side.items():
+                merged.setdefault(tuple(sorted(dates)), []).append(side)
+            for dates, sides in merged.items():
+                rows.append({
+                    'procedure': procedure,
+                    'target': target,
+                    'sides': sorted(s for s in sides if s),
+                    'tags': list(tags),
+                    'first': dates[0],
+                    'last': dates[-1],
+                    'n': len(dates),
+                    'days': (dates[-1] - dates[0]).days + 1,
+                })
+        rows.sort(key=lambda r: (r['first'], r['procedure'], r['target']))
+        return rows
+
     def terminate(self, termination_date=None, termination_reason=None,
                   ears_extracted=None):
         """Mark this animal as terminated and optionally create Ear records.

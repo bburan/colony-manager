@@ -17,6 +17,21 @@ no visible effect is left out.
 If something on a page does not match what the rest of this help says,
 check here first: the behaviour probably changed.
 
+## 2026-12-01
+
+**View-only accounts.** An account can now be marked **View only** — for
+example, for a veterinarian who needs to review records. It sees every
+page an editor does, but without the buttons to add, edit or delete
+anything. New accounts now start out view-only: when approving one, an
+administrator should also untick **View only** if that person needs to
+make changes. Existing accounts are unaffected. See
+[Accounts and user management](/help/users).
+
+**Administrators can set a password.** Someone locked out of their
+account no longer needs a database fix: an administrator can set a new
+password for them with the key button on the User Management page. See
+[Accounts and user management](/help/users).
+
 ## 2026-11-18
 
 **Delete an uploaded file.** Files of a data type that accepts uploads

@@ -32,6 +32,12 @@ account no longer needs a database fix: an administrator can set a new
 password for them with the key button on the User Management page. See
 [Accounts and user management](/help/users).
 
+**Add someone ahead of their first sign-in.** Administrators can add an
+account directly with the new person-plus button on User Management. If
+the email matches the one the person uses for single sign-on, their
+first sign-in goes straight in, with no wait for approval. See
+[Accounts and user management](/help/users).
+
 ## 2026-11-18
 
 **Delete an uploaded file.** Files of a data type that accepts uploads

@@ -8,7 +8,11 @@ User Accounts
 
 {% block content %}
 <div class="card shadow-sm">
-    <div class="card-header">Accounts</div>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Accounts</span>
+        <button class="btn btn-sm btn-icon" aria-label="Add user" title="Add user"
+                hx-get="{{ url_for('auth.create_user_modal') }}" hx-target="#modalBody"><i class="fas fa-user-plus"></i></button>
+    </div>
     <div class="card-body">
         <table class="table table-hover small">
             <thead class="bg-light text-secondary text-uppercase fw-bold">

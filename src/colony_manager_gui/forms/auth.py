@@ -46,6 +46,20 @@ class UserEditForm(FlaskForm):
     read_only = BooleanField('View only')
 
 
+class AdminCreateUserForm(FlaskForm):
+    """An admin pre-creating an account, typically for SSO sign-in.
+
+    No password: the account signs in through SSO, which links it by
+    email on first use (``services.sso.resolve_user``), or an admin sets
+    a password afterwards.
+    """
+    first_name = StringField('First Name', validators=[DataRequired()])
+    last_name = StringField('Last Name', validators=[DataRequired()])
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    active = BooleanField('Active (approved to sign in)', default=True)
+    read_only = BooleanField('View only', default=True)
+
+
 class AdminSetPasswordForm(FlaskForm):
     """An admin setting another account's password (no current password)."""
     new_password = PasswordField('New Password', validators=[

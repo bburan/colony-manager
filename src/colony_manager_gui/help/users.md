@@ -20,6 +20,14 @@ A new account is created **inactive** and cannot log in until an
 administrator approves it — the message after registering says as much.
 It is also created **view only** (see below), so an administrator
 approving someone who needs to make changes should untick that too.
+
+An administrator can also add an account directly, with the person-plus
+button on **User Management**: first name, last name and email, plus
+**Active** and **View only** (both ticked by default). No password is
+set. If the email matches the one the person signs in with through
+single sign-on, their first sign-in goes straight in with no wait for
+approval. Without single sign-on, give them a password with the key
+button.
 The single exception is the very first account on a fresh installation,
 which is activated and made an administrator automatically so there is
 somebody to do the approving.

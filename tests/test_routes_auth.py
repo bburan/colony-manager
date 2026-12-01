@@ -292,3 +292,50 @@ def test_non_admin_cannot_set_password(app, db_session):
     assert response.status_code == 403
     db_session.expire_all()
     assert db_session.get(User, target.id).check_password('old')
+
+
+# ---------------------------------------------------------------------------
+# Admin pre-creates an account (approved in advance for SSO sign-in)
+# ---------------------------------------------------------------------------
+
+def test_admin_create_user_modal_renders(logged_in_client):
+    response = logged_in_client.get('/auth/create_modal')
+    assert response.status_code == 200
+    assert b'first_name' in response.data
+
+
+def test_admin_creates_user(logged_in_client, db_session):
+    response = logged_in_client.post('/auth/create', data={
+        'first_name': 'Vera', 'last_name': 'Vet',
+        'email': 'Vera.Vet@Example.edu', 'active': 'y', 'read_only': 'y',
+    })
+    assert response.status_code == 302
+    user = db_session.scalars(
+        select(User).where(User.email == 'vera.vet@example.edu')
+    ).one()
+    assert user.active is True
+    assert user.read_only is True
+    assert user.admin is False
+    assert user.has_password is False
+
+
+def test_admin_create_user_refuses_duplicate_email(logged_in_client, db_session):
+    make_user(db_session, email='dup@example.edu')
+    logged_in_client.post('/auth/create', data={
+        'first_name': 'Dup', 'last_name': 'Licate', 'email': 'DUP@example.edu',
+    })
+    assert len(db_session.scalars(
+        select(User).where(User.email.ilike('dup@example.edu'))
+    ).all()) == 1
+
+
+def test_non_admin_cannot_create_user(app, db_session):
+    editor = make_user(db_session, email='editor2@example.com')
+    client = app.test_client()
+    with client.session_transaction() as sess:
+        sess['_user_id'] = str(editor.id)
+        sess['_fresh'] = True
+    response = client.post('/auth/create', data={
+        'first_name': 'X', 'last_name': 'Y', 'email': 'x@example.edu',
+    })
+    assert response.status_code == 403

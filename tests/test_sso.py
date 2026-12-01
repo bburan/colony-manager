@@ -396,3 +396,19 @@ def test_sso_login_rejects_offsite_next(client, db_session):
         follow_redirects=False,
     )
     assert response.status_code == 400
+
+
+def test_admin_precreated_account_signs_in_without_approval(
+    logged_in_client, db_session,
+):
+    """An account added on User Management is linked on first SSO sign-in
+    and is already active — no approval wait."""
+    logged_in_client.post('/auth/create', data={
+        'first_name': 'Alice', 'last_name': 'Example',
+        'email': 'alice@example.edu', 'active': 'y', 'read_only': 'y',
+    })
+    user = resolve_user(db_session, claims(), config())
+    assert user.email == 'alice@example.edu'
+    assert user.is_active is True
+    assert user.read_only is True
+    assert user.oidc_subject == 'subject-abc-123'

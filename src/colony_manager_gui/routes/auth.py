@@ -12,11 +12,11 @@ import flask_login
 from colony_manager_gui import db
 from colony_manager_gui.auth_decorators import public
 from colony_manager_gui.oidc import end_session_url, get_oidc_client, oidc_config
-from colony_manager_gui.services.sso import SSOError, resolve_user
+from colony_manager_gui.services.sso import SSOError, find_by_email, resolve_user
 from colony_manager_gui.routes.util import flash_form_errors, get_or_404, render_modal
 from colony_manager_gui.forms.auth import (
     UserLoginForm, UserCreateForm, UserEditForm, ChangePasswordForm,
-    AdminSetPasswordForm,
+    AdminSetPasswordForm, AdminCreateUserForm,
 )
 from colony_manager.models import User
 
@@ -257,6 +257,45 @@ def add_user() -> Response | str:
 def list_users() -> Response | str:
     users = db.session.scalars(select(User)).all()
     return render_template('list_users.html', users=users)
+
+@auth_bp.route('/create_modal')
+def create_user_modal() -> Response | str:
+    return render_modal(
+        AdminCreateUserForm(), label='Add user',
+        submit_url=url_for('auth.create_user'), submit_label='Add User',
+    )
+
+
+@auth_bp.route('/create', methods=['POST'])
+def create_user() -> Response | str:
+    """Admin pre-creates an account with no password.
+
+    Created active, it is approved in advance: the person's first SSO
+    sign-in matches it by email and links it, with no waiting for
+    approval. Admin-only via ``_restrict_auth_to_admin``.
+    """
+    form = AdminCreateUserForm()
+    if not form.validate_on_submit():
+        flash_form_errors(form, 'Unable to add user')
+        return redirect(url_for('auth.list_users'))
+    # Stored lower-case to match what SSO sends (``extract_identity``).
+    email = form.email.data.strip().lower()
+    if find_by_email(db.session, email) is not None:
+        flash(f'An account for {email} already exists.', 'danger')
+        return redirect(url_for('auth.list_users'))
+    user = User(
+        first_name=form.first_name.data.strip(),
+        last_name=form.last_name.data.strip(),
+        email=email,
+        active=form.active.data,
+        read_only=form.read_only.data,
+        admin=False,
+    )
+    db.session.add(user)
+    db.session.commit()
+    flash(f'Added {user.display_name}.', 'success')
+    return redirect(url_for('auth.list_users'))
+
 
 @auth_bp.route('/<int:user_id>/update', methods=['POST'])
 def update_user_admin(user_id) -> Response | str:

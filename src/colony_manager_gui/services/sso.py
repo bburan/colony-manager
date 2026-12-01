@@ -183,6 +183,8 @@ def resolve_user(session, claims, config):
         oidc_subject=subject,
         active=bool(config.get('auto_activate')),
         admin=False,
+        # View-only until an admin grants editing.
+        read_only=True,
     )
     # No password is set: the account is SSO-only until its owner sets one
     # through the change-password flow. ``User.check_password`` returns

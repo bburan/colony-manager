@@ -65,20 +65,25 @@ Animal Overview
     </form>
 </div>
 
+{% if can_edit() %}
 <form id="bulk-action-form" method="POST" action="{{ url_for('studies.bulk_assign_animals') }}"
       onsubmit="return document.querySelectorAll('.bulk-select-row:checked').length > 0;">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 </form>
+{% endif %}
 
 <div class="card shadow-sm">
     <div class="card-header d-flex justify-content-between align-items-center gap-3 flex-wrap">
         <h2 class="h6 fw-bold text-uppercase text-secondary mb-0 d-flex align-items-center">
             Animals
+            {% if can_edit() %}
             <span class="badge bg-light text-secondary border ms-2 fw-normal" id="bulk-selection-count">
                 0 selected
             </span>
+            {% endif %}
         </h2>
 
+        {% if can_edit() %}
         <div class="d-flex align-items-center gap-2">
             <label for="bulk-study-select" class="small text-muted mb-0">Assign to study:</label>
             <select id="bulk-study-select" name="study_id" form="bulk-action-form"
@@ -95,6 +100,7 @@ Animal Overview
                 Apply
             </button>
         </div>
+        {% endif %}
     </div>
     <div class="card-body">
         {% set show_cage_column = True %}
@@ -103,6 +109,7 @@ Animal Overview
     </div>
 </div>
 
+{% if can_edit() %}
 <script>
 (function() {
     const selectAll = document.getElementById('bulk-select-all');
@@ -132,4 +139,5 @@ Animal Overview
     refresh();
 })();
 </script>
+{% endif %}
 {% endblock %}

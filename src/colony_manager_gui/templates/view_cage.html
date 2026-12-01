@@ -20,10 +20,12 @@
         <div class="card shadow-sm mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">Details</h2>
+                {% if can_edit() %}
                 <button class="btn btn-sm btn-icon"
                         data-bs-toggle="tooltip"
                         title="Edit cage details"
                         hx-get="{{ url_for('cages.edit_cage_details_modal', cage_id=cage.id) }}" hx-target="#modalBody"><i class="fas fa-pencil"></i></button>
+                {% endif %}
             </div>
             <div class="card-body">
                 <dl class="row mb-0 small">
@@ -45,10 +47,12 @@
         <section class="card shadow-sm mb-4">
             <header class="card-header d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">Animals in this cage</h2>
+                {% if can_edit() %}
                 <button class="btn btn-sm btn-icon"
                         data-bs-toggle="tooltip"
                         title="Create new animal in cage"
                         hx-get="{{ url_for('animals.create_animal_modal', cage_id=cage.id) }}" hx-target="#modalBody"><span class="fa-icon-badge"><i class="fas fa-paw"></i><i class="fas fa-plus fa-badge"></i></span></button>
+                {% endif %}
             </header>
             <div class="card-body">
             {% set show_cage_column = False %}
@@ -65,10 +69,12 @@
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">Notes</h2>
+                {% if can_edit() %}
                 <button class="btn btn-sm btn-icon"
                         data-bs-toggle="tooltip"
                         title="Edit notes"
                         hx-get="{{ url_for('cages.update_cage_note_modal', cage_id=cage.id) }}" hx-target="#modalBody"><i class="fas fa-pencil"></i></button>
+                {% endif %}
             </div>
             <div class="card-body">{{ cage.notes or '' }}</div>
         </div>

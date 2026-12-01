@@ -10,7 +10,7 @@
 {% set data_files = img.data_files|list %}
 <tbody id="confocal-image-{{ img.id }}"
        x-data="{ open: false, success: false, error: false }"
-       hx-post="{{ url_for('histology.update_confocal_image', image_id=img.id) }}"
+       {% if can_edit() %}hx-post="{{ url_for('histology.update_confocal_image', image_id=img.id) }}"{% endif %}
        hx-trigger="change delay:300ms, input changed delay:500ms, keyup[key=='Enter']"
        hx-include="this"
        hx-swap="none"
@@ -20,7 +20,7 @@
         <td class="fw-semibold">{{ img.frequency }}</td>
         {% set status_known = img.status in image_options %}
         <td>
-            <select name="status" autocomplete="off"
+            <select name="status" autocomplete="off" {% if not can_edit() %}disabled{% endif %}
                     class="form-select form-select-sm border-0 {% if not status_known %}bg-danger text-white{% else %}bg-light{% endif %}"
                     :class="{ 'bg-success-subtle': success, 'bg-danger-subtle': error }">
                 {% if not status_known %}
@@ -53,9 +53,11 @@
                    value="{{ img.notes or '' }}"
                    autocomplete="off"
                    placeholder="Add observations..."
+                   {% if not can_edit() %}disabled{% endif %}
                    :class="{ 'bg-success-subtle': success, 'bg-danger-subtle': error }">
         </td>
         <td class="text-end">
+            {% if can_edit() %}
             <div class="d-flex justify-content-end align-items-center gap-1">
                 <button class="btn btn-sm btn-icon"
                         hx-post="{{ url_for('histology.delete_confocal_image', image_id=img.id) }}"
@@ -65,6 +67,7 @@
                     <i class="fas fa-trash"></i>
                 </button>
             </div>
+            {% endif %}
         </td>
     </tr>
     {% if data_files %}

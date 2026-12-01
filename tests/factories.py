@@ -160,7 +160,7 @@ def make_litter(session, *, breeding_pair=None, dob=None, pup_count=4):
 
 def make_user(
     session, *, email=None, first_name='Test', last_name='User',
-    password='secret', active=True, admin=False,
+    password='secret', active=True, admin=False, read_only=False,
 ):
     obj = User(
         email=email or f'user{next(_animal_seq)}@example.com',
@@ -168,6 +168,7 @@ def make_user(
         last_name=last_name,
         active=active,
         admin=admin,
+        read_only=read_only,
     )
     obj.set_password(password)
     session.add(obj)

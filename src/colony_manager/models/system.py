@@ -48,9 +48,17 @@ class User(VersionedModel):
     roles  = relationship('UserRole', secondary=user_roles, backref='users')
     active = Column(Boolean, default=False, nullable=False)
     admin  = Column(Boolean, default=False, nullable=False)
+    # View-only account (e.g. a veterinarian reviewing records): may read
+    # everything an editor can, but every write is refused by the GUI's
+    # check_login hook. Mutually exclusive with ``admin``.
+    read_only = Column(Boolean, default=False, server_default='false',
+                       nullable=False)
 
     def is_admin(self):
         return self.admin
+
+    def can_edit(self):
+        return self.active and not self.read_only
 
     @property
     def is_active(self):

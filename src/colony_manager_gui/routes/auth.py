@@ -16,6 +16,7 @@ from colony_manager_gui.services.sso import SSOError, resolve_user
 from colony_manager_gui.routes.util import flash_form_errors, get_or_404, render_modal
 from colony_manager_gui.forms.auth import (
     UserLoginForm, UserCreateForm, UserEditForm, ChangePasswordForm,
+    AdminSetPasswordForm,
 )
 from colony_manager.models import User
 
@@ -237,6 +238,8 @@ def add_user() -> Response | str:
                 email=create_form.email.data,
                 active=is_bootstrap,
                 admin=is_bootstrap,
+                # New accounts are view-only until an admin grants editing.
+                read_only=not is_bootstrap,
             )
             user.set_password(create_form.password.data)
             db.session.add(user)
@@ -263,6 +266,9 @@ def update_user_admin(user_id) -> Response | str:
     user = get_or_404(User, user_id)
     form = UserEditForm()
     if form.validate_on_submit():
+        if form.read_only.data and user.admin:
+            flash(f'{user.display_name} is an admin and cannot be view-only.', 'danger')
+            return redirect(request.referrer or url_for('auth.list_users'))
         form.populate_obj(user)
         db.session.commit()
         flash(f'Successfully updated user {user.display_name}', 'success')
@@ -300,6 +306,31 @@ def change_password() -> Response | str:
     else:
         flash_form_errors(form, 'Unable to change password')
     return redirect(request.referrer or url_for('main.view_dashboard'))
+
+
+@auth_bp.route('/<int:user_id>/set-password', methods=['GET', 'POST'])
+def set_user_password(user_id) -> Response | str:
+    """Admin sets another account's password (e.g. a forgotten one).
+
+    Admin-only via ``_restrict_auth_to_admin``. Same full-POST modal
+    pattern as ``change_password``, minus the current-password check. On
+    an SSO-only account this adds a local password alongside SSO.
+    """
+    user = get_or_404(User, user_id)
+    form = AdminSetPasswordForm()
+    if request.method == 'GET':
+        return render_modal(
+            form, item=user, label=f'Set password for {user.display_name}',
+            submit_url=url_for('auth.set_user_password', user_id=user.id),
+            submit_label='Set Password',
+        )
+    if form.validate_on_submit():
+        user.set_password(form.new_password.data)
+        db.session.commit()
+        flash(f'Password set for {user.display_name}.', 'success')
+    else:
+        flash_form_errors(form, f'Unable to set password for {user.display_name}')
+    return redirect(url_for('auth.list_users'))
 
 
 @auth_bp.route('/<int:user_id>/edit_modal')

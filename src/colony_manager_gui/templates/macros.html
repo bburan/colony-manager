@@ -176,7 +176,7 @@
 {% set note = data_file.rating_note or '' %}
 {% set state = _analyze_state(data_file) %}
 {% set image_status = data_file.unanalyzable_image_status %}
-{% set choosable = ratable and not image_status %}
+{% set choosable = ratable and not image_status and can_edit() %}
 {% if image_status %}
     {% set label = {'region_bad': 'Poor histology', 'region_missing': 'Region missing'}.get(image_status, image_status) %}
     {% set tone, title = 'secondary', 'Image marked ' ~ label ~ ' — not analyzed or counted' %}
@@ -409,10 +409,12 @@
 						</div>
                         {% endif %}
                     </div>
+                    {% if can_edit() %}
                     <div class="btn-group btn-group-sm flex-shrink-0">
                         <button class="btn btn-link btn-sm p-0 px-1 text-secondary" aria-label="Edit event" hx-get="{{ url_for('animals.edit_animal_event_modal', event_id=event.id) }}" hx-target="#modalBody"><i class="fas fa-pencil fa-xs"></i></button>
                         <button class="btn btn-link btn-sm p-0 px-1 text-secondary" aria-label="Delete event" hx-get="{{ url_for('animals.delete_animal_event_modal', event_id=event.id) }}" hx-target="#modalBody"><i class="fas fa-trash fa-xs"></i></button>
                     </div>
+                    {% endif %}
                 </div>
             {% endfor %}
         </div>

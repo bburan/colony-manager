@@ -10,6 +10,29 @@ from colony_manager.datatypes import cache_root
 from colony_manager_gui.oidc import init_oidc
 
 
+# Endpoints a view-only account may still POST to: managing its own login,
+# and display preferences that only touch the Flask session.
+_READ_ONLY_WRITE_ENDPOINTS = {
+    'auth.logout_user', 'auth.change_password',
+    'main.set_species', 'main.set_age_unit', 'main.set_event_sort_dir',
+}
+
+
+def _read_only_allowed(request):
+    """Whether a view-only user may make ``request``.
+
+    Every database write in the GUI goes through a POST, so refusing all
+    non-safe methods is the enforcement boundary. The ``*_modal`` GET
+    endpoints only render add/edit/delete forms, so they're refused too
+    rather than offering a form whose submit would 403.
+    """
+    if request.endpoint in _READ_ONLY_WRITE_ENDPOINTS:
+        return True
+    if request.method not in ('GET', 'HEAD', 'OPTIONS'):
+        return False
+    return not (request.endpoint or '').endswith('_modal')
+
+
 class _DBProxy:
     """Thin shim exposing the unified scoped session as ``db.session``.
 
@@ -273,6 +296,14 @@ def create_app():
     from colony_manager_gui.helpdocs import topic_for_description_class
     app.jinja_env.globals['help_topic_for'] = topic_for_description_class
 
+    # Templates hide add/edit/delete controls for view-only accounts. A
+    # global function (not a context-processor value) so macros imported
+    # without context can see it too.
+    def _can_edit():
+        from flask_login import current_user
+        return current_user.is_authenticated and current_user.can_edit()
+    app.jinja_env.globals['can_edit'] = _can_edit
+
     # Puts a "read" button on .md / .txt file rows (render_callback_buttons).
     from colony_manager_gui.services.text_notes import is_viewable
     app.jinja_env.globals['text_note_viewable'] = is_viewable
@@ -324,7 +355,7 @@ def create_app():
     @app.before_request
     def check_login():
         from flask_login import current_user, logout_user
-        from flask import request, redirect, url_for, current_app
+        from flask import request, redirect, url_for, current_app, abort
 
         # Static files are always allowed — they ship CSS/JS that the
         # login page itself depends on.
@@ -337,6 +368,8 @@ def create_app():
             if not current_user.is_active:
                 logout_user()
                 return redirect(url_for('auth.login_user', next=request.url))
+            if current_user.read_only and not _read_only_allowed(request):
+                abort(403)
             return
 
         view = current_app.view_functions.get(request.endpoint)

@@ -96,6 +96,7 @@ def test_first_registered_user_becomes_admin(client, db_session):
     ).one()
     assert user.active is True
     assert user.admin is True
+    assert user.read_only is False
 
 
 def test_second_registered_user_is_inactive_non_admin(client, db_session):
@@ -119,6 +120,7 @@ def test_second_registered_user_is_inactive_non_admin(client, db_session):
     ).one()
     assert user.active is False
     assert user.admin is False
+    assert user.read_only is True
 
 
 # ---------------------------------------------------------------------------
@@ -243,3 +245,50 @@ def test_change_password_requires_login(client):
     response = client.get('/auth/change-password', follow_redirects=False)
     assert response.status_code == 302
     assert '/auth/login' in response.headers['Location']
+
+
+# ---------------------------------------------------------------------------
+# Admin sets another account's password
+# ---------------------------------------------------------------------------
+
+def test_admin_set_password_modal_renders(logged_in_client, db_session):
+    user = make_user(db_session, email='forgot@example.com')
+    response = logged_in_client.get(f'/auth/{user.id}/set-password')
+    assert response.status_code == 200
+    assert b'new_password' in response.data
+
+
+def test_admin_sets_password(logged_in_client, db_session):
+    user = make_user(db_session, email='forgot2@example.com', password='old')
+    response = logged_in_client.post(f'/auth/{user.id}/set-password', data={
+        'new_password': 'N3wPassw0rd!', 'confirm_password': 'N3wPassw0rd!',
+    })
+    assert response.status_code == 302
+    db_session.expire_all()
+    user = db_session.get(User, user.id)
+    assert user.check_password('N3wPassw0rd!')
+    assert not user.check_password('old')
+
+
+def test_admin_set_password_enforces_complexity(logged_in_client, db_session):
+    user = make_user(db_session, email='forgot3@example.com', password='old')
+    logged_in_client.post(f'/auth/{user.id}/set-password', data={
+        'new_password': 'weak', 'confirm_password': 'weak',
+    })
+    db_session.expire_all()
+    assert db_session.get(User, user.id).check_password('old')
+
+
+def test_non_admin_cannot_set_password(app, db_session):
+    target = make_user(db_session, email='victim@example.com', password='old')
+    editor = make_user(db_session, email='editor@example.com')
+    client = app.test_client()
+    with client.session_transaction() as sess:
+        sess['_user_id'] = str(editor.id)
+        sess['_fresh'] = True
+    response = client.post(f'/auth/{target.id}/set-password', data={
+        'new_password': 'N3wPassw0rd!', 'confirm_password': 'N3wPassw0rd!',
+    })
+    assert response.status_code == 403
+    db_session.expire_all()
+    assert db_session.get(User, target.id).check_password('old')

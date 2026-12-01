@@ -39,6 +39,7 @@ Analysis Scoreboard
         <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">
             <i class="fas fa-clipboard-check me-2"></i>Analysis Scoreboard
         </h2>
+        {% if can_edit() %}
         <form method="POST" action="{{ url_for('animals.trigger_rating_sync') }}"
               onsubmit="return confirm('Rescan all ratable files to refresh analysis status?')">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -51,6 +52,7 @@ Analysis Scoreboard
                 <i class="fas fa-rotate me-1"></i>Rescan
             </button>
         </form>
+        {% endif %}
     </div>
     <div class="card-body py-2">
         <form method="GET" action="{{ url_for('animals.list_analysis_scoreboard') }}">

@@ -16,16 +16,20 @@
 		<input type="text" name="notes"
 			   class="form-control form-control-sm subtle-input"
 			   value="{{ data_file.notes or '' }}"
-			   placeholder="Add note…"
 			   autocomplete="off"
+			   {% if can_edit() %}
+			   placeholder="Add note…"
 			   hx-post="{{ url_for('animals.update_data_notes', data_id=data_file.id) }}"
 			   hx-trigger="input changed delay:500ms, change, keyup[key=='Enter']"
 			   hx-swap="none"
 			   @htmx:before-request="success = false; error = false"
 			   @htmx:after-request="if(event.detail.successful) { success = true; setTimeout(() => success = false, 1500) } else { error = true }"
+			   {% else %}
+			   readonly
+			   {% endif %}
 			   :class="{ 'is-saved': success, 'is-error': error }">
 	</div>
-	{% if animal %}
+	{% if animal and can_edit() %}
 		{{ macros.render_status_buttons(animal.id, data_file) }}
 	{% endif %}
 </div>
@@ -34,7 +38,7 @@
 <form action="{{ url_for('animals.reassign_data', animal_id=animal.id, data_id=data_file.id) }}"
       method="POST" class="mb-2">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <select name="event_id" class="form-select form-select-sm subtle-input" onchange="this.form.submit()">
+    <select name="event_id" class="form-select form-select-sm subtle-input" onchange="this.form.submit()" {% if not can_edit() %}disabled{% endif %}>
         <option value="__None">— No Event —</option>
         {# Only offer events on the file's own date — an animal can carry years
            of events and a file only ever belongs to one day's. A file with no
@@ -54,7 +58,7 @@
 {% endif %}
 
 <div class="d-flex flex-wrap align-items-center gap-1">
-    {% if animal and data_file.target_type == 'animal_event' and not linked_event and data_file.datatype.default_procedure_id %}
+    {% if can_edit() and animal and data_file.target_type == 'animal_event' and not linked_event and data_file.datatype.default_procedure_id %}
     <form action="{{ url_for('animals.auto_create_event', animal_id=animal.id, data_id=data_file.id) }}"
           method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -64,7 +68,7 @@
         </button>
     </form>
     {% endif %}
-    {% if data_file_deletable(data_file) %}
+    {% if can_edit() and data_file_deletable(data_file) %}
     <form action="{{ url_for('data_files.delete_file', data_id=data_file.id) }}"
           method="POST" class="ms-auto"
           onsubmit="return confirm({{ ('Delete ' ~ data_file.name ~ '? The file will be removed from disk. This cannot be undone.')|tojson|forceescape }});">

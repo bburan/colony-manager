@@ -21,6 +21,7 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">Information</h2>
                 <div>
+                    {% if can_edit() %}
                     {% if animal.is_active %}
                     <button class="btn btn-sm btn-icon"
                             data-bs-toggle="tooltip"
@@ -33,6 +34,7 @@
                             data-bs-placement="top"
                             title="Edit animal information"
                             hx-get="{{ url_for('animals.edit_animal_modal', animal_id=animal.id) }}" hx-target="#modalBody"><i class="fas fa-pencil"></i></button>
+                    {% endif %}
                 </div>
             </div>
             <div class="card-body">
@@ -54,11 +56,13 @@
         <div class="card shadow-sm mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">Notes</h2>
+                {% if can_edit() %}
                 <button class="btn btn-sm btn-icon"
                         data-bs-toggle="tooltip"
                         data-bs-placement="top"
                         title="Edit animal notes"
                         hx-get="{{ url_for('animals.edit_animal_note_modal', animal_id=animal.id) }}" hx-target="#modalBody"><i class="fas fa-pencil"></i></button>
+                {% endif %}
             </div>
             <div class="card-body">{{ animal.notes }}</div>
         </div>
@@ -71,6 +75,7 @@
         <div class="card shadow-sm overflow-hidden">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">Studies</h2>
+                {% if can_edit() %}
                 <button class="btn btn-sm btn-icon"
                         data-bs-toggle="tooltip"
                         data-bs-placement="top"
@@ -78,6 +83,7 @@
                         hx-get="{{ url_for('animals.add_study_modal', animal_id=animal.id) }}" hx-target="#modalBody">
 					<span class="fa-icon-badge"><i class="fas fa-clipboard"></i><i class="fas fa-plus fa-badge"></i></span>
                 </button>
+                {% endif %}
             </div>
             <div class="card-body p-0">
                 {% if animal.studies %}
@@ -85,6 +91,7 @@
                     {% for study in animal.studies %}
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <a href="{{ url_for('studies.view_study', study_id=study.id) }}" class="text-decoration-none">{{ study.name }}</a>
+                        {% if can_edit() %}
                         <button type="button"
                                 class="btn btn-outline-secondary btn-sm"
                                 hx-post="{{ url_for('studies.remove_study_animal', study_id=study.id, animal_id=animal.id) }}"
@@ -95,6 +102,7 @@
                                 <i class="fas fa-clipboard"></i><i class="fas fa-minus fa-badge"></i>
                             </span>
                         </button>
+                        {% endif %}
                     </li>
                     {% endfor %}
                 </ul>
@@ -182,6 +190,7 @@
                 <div id="collapseFiles" class="accordion-collapse collapse"
                      aria-labelledby="headingFiles">
                     <div class="accordion-body">
+                        {% if can_edit() %}
                         <div class="d-flex justify-content-end mb-2 gap-2">
                             <button type="button"
                                     class="btn btn-sm btn-outline-primary"
@@ -202,6 +211,7 @@
                                 <i class="fas fa-upload me-1"></i> Upload
                             </button>
                         </div>
+                        {% endif %}
                         {% with files=animal_data_files, animal=animal %}
                             {% include 'partials/entity_data_files.html' %}
                         {% endwith %}
@@ -265,6 +275,7 @@
                                     <i class="fas fa-arrow-{{ 'down' if event_sort_dir == 'desc' else 'up' }}"></i> Date
                                 </button>
                             </form>
+                            {% if can_edit() %}
                             <button class="btn btn-sm btn-outline-primary"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
@@ -279,6 +290,7 @@
                                     hx-get="{{ url_for('animals.create_animal_event_modal', animal_id=animal.id) }}" hx-target="#modalBody">
                                 <i class="fas fa-calendar"></i> Add Event
                             </button>
+                            {% endif %}
                         </div>
                         {% if events_filtered %}
                         <p class="text-muted small mb-2" id="event-filter-summary">
@@ -325,6 +337,7 @@
                             {% else %}
                             <span></span>
                             {% endif %}
+                            {% if can_edit() %}
                             <button class="btn btn-sm btn-outline-primary"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
@@ -332,6 +345,7 @@
                                     hx-get="{{ url_for('animals.create_animal_daily_log_modal', animal_id=animal.id) }}" hx-target="#modalBody">
                                 <i class="fas fa-plus"></i> Add Entry
                             </button>
+                            {% endif %}
                         </div>
                         <table class="table table-responsive small">
                             <thead>
@@ -353,6 +367,7 @@
                                     <td>{{ data.total_feed|round(1) or "—" }}</td>
                                     <td>{{ data.notes or "—" }}</td>
                                     <td>
+                                        {% if can_edit() %}
                                         <div class="btn-group btn-group-sm">
                                             <button class="btn btn-sm btn-icon"
                                                     data-bs-toggle="tooltip"
@@ -365,6 +380,7 @@
                                                     title="Delete weight/feed entry"
                                                     hx-get="{{ url_for('animals.delete_animal_daily_log_modal', animal_id=animal.id, date=date.strftime('%Y-%m-%d')) }}" hx-target="#modalBody"><i class="fas fa-trash"></i></button>
                                         </div>
+                                        {% endif %}
                                     </td>
                                 </tr>
                                 {% endfor %}

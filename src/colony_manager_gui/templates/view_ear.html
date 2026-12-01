@@ -58,6 +58,7 @@ Ear {{ ear.animal.custom_id }} {{ ear.side }}
                 <div id="collapseEarImages" class="accordion-collapse collapse show"
                      aria-labelledby="headingEarImages">
                     <div class="accordion-body">
+                        {% if can_edit() %}
                         <div class="d-flex justify-content-end mb-2">
                             <button type="button"
                                     class="btn btn-sm btn-outline-primary"
@@ -67,6 +68,7 @@ Ear {{ ear.animal.custom_id }} {{ ear.side }}
                                 <i class="fas fa-camera me-1"></i> Add Images
                             </button>
                         </div>
+                        {% endif %}
                         <div class="table-responsive">
                             {% include 'partials/confocal_image_table.html' %}
                         </div>
@@ -90,6 +92,7 @@ Ear {{ ear.animal.custom_id }} {{ ear.side }}
                 <div id="collapseEarFiles" class="accordion-collapse collapse"
                      aria-labelledby="headingEarFiles">
                     <div class="accordion-body">
+                        {% if can_edit() %}
                         <div class="d-flex justify-content-end mb-2">
                             <button type="button"
                                     class="btn btn-sm btn-outline-primary"
@@ -101,6 +104,7 @@ Ear {{ ear.animal.custom_id }} {{ ear.side }}
                                 <i class="fas fa-upload me-1"></i> Upload
                             </button>
                         </div>
+                        {% endif %}
                         {% with files=ear_files, animal=ear.animal %}
                             {% include 'partials/entity_data_files.html' %}
                         {% endwith %}

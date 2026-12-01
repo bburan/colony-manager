@@ -19,6 +19,7 @@ User Accounts
                     {% if oidc_enabled %}<th>Sign-in</th>{% endif %}
                     <th>Active</th>
                     <th>Admin</th>
+                    <th>View only</th>
                     <th></th>
                 </tr>
             </thead>
@@ -38,7 +39,9 @@ User Accounts
                     {% endif %}
                     <td>{% if user.active %}<i class="fas fa-check"></i>{% endif %}</td>
                     <td>{% if user.admin %}<i class="fas fa-check"></i>{% endif %}</td>
+                    <td>{% if user.read_only %}<i class="fas fa-check"></i>{% endif %}</td>
                     <td>{% if (user.id != 1) and (current_user.admin) %}<button class="btn btn-sm btn-icon" aria-label="Edit user" hx-get="{{ url_for('auth.edit_user_modal', user_id=user.id) }}" hx-target="#modalBody"><i class="fas fa-pencil"></i></button>{% endif %}
+                        {% if user.id != current_user.id %}<button class="btn btn-sm btn-icon" aria-label="Set password" title="Set password" hx-get="{{ url_for('auth.set_user_password', user_id=user.id) }}" hx-target="#modalBody"><i class="fas fa-key"></i></button>{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>

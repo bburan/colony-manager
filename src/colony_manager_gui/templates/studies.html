@@ -15,7 +15,9 @@ Studies
 <div class="card shadow-sm overflow-hidden">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">Studies</h2>
+        {% if can_edit() %}
         <button class="btn btn-sm btn-icon" hx-get="{{ url_for('studies.create_study_modal') }}" hx-target="#modalBody"><span class="fa-icon-badge"><i class="fas fa-clipboard"></i><i class="fas fa-plus fa-badge"></i></span></button>
+        {% endif %}
     </div>
 
     <div class="list-group list-group-flush border-top">
@@ -34,7 +36,9 @@ Studies
                     <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2">
                         <i class="fas fa-paw me-1"></i>{{ study.animals|length }} Animals
                     </span>
+                    {% if can_edit() %}
                     <button class="btn btn-sm btn-icon" aria-label="Clone study {{ study.name }}" title="Clone study" hx-get="{{ url_for('studies.clone_study_modal', study_id=study.id) }}" hx-target="#modalBody"><i class="fas fa-clone"></i></button>
+                    {% endif %}
                 </div>
             </div>
         </div>

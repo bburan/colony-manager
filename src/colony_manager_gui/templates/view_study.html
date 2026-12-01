@@ -42,8 +42,12 @@ Study {{ study.name }}
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">Description</h2>
                 <div class="d-flex align-items-center gap-1">
+                    {% if can_edit() %}
                     <button class="btn btn-sm btn-icon" aria-label="Edit study" hx-get="{{ url_for('studies.edit_study_modal', study_id=study.id) }}" hx-target="#modalBody"><i class="fas fa-pencil"></i></button>
+                    {% endif %}
+                    {% if can_edit() %}
                     <button class="btn btn-sm btn-icon" aria-label="Clone study" title="Clone study" hx-get="{{ url_for('studies.clone_study_modal', study_id=study.id) }}" hx-target="#modalBody"><i class="fas fa-clone"></i></button>
+                    {% endif %}
                 </div>
             </div>
             <div class="card-body">

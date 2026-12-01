@@ -43,6 +43,22 @@ class UserEditForm(FlaskForm):
     last_name = StringField('Last Name', validators=[DataRequired()])
     email = StringField('Email', validators=[DataRequired(), Email()])
     active = BooleanField('Active')
+    read_only = BooleanField('View only')
+
+
+class AdminSetPasswordForm(FlaskForm):
+    """An admin setting another account's password (no current password)."""
+    new_password = PasswordField('New Password', validators=[
+        DataRequired(),
+        validate_password_complexity,
+    ])
+    confirm_password = PasswordField(
+        'New Password (repeat)',
+        validators=[
+            DataRequired(),
+            EqualTo('new_password', message='Passwords must match'),
+        ],
+    )
 
 
 class ChangePasswordForm(FlaskForm):

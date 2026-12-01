@@ -107,6 +107,7 @@ Needs Analysis
             {% else %}Unrated &amp; partially rated files{% endif %}
         </h2>
         <div class="d-flex align-items-center gap-2">
+            {% if can_edit() %}
             <form method="POST" action="{{ url_for('animals.trigger_rating_sync') }}"
                   onsubmit="return confirm('Rescan all ratable files to refresh rating status?')">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -118,6 +119,7 @@ Needs Analysis
                     <i class="fas fa-rotate me-1"></i>Rescan
                 </button>
             </form>
+            {% endif %}
             <span class="badge bg-secondary">{{ pagination.total }} total</span>
         </div>
     </div>

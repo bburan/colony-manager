@@ -114,9 +114,11 @@ Unmatched Data Files
      deleting Data rows whose file is still on disk is rarely what the
      operator wants. #}
 {% set show_bulk_delete = filters.issue in ('missing_all', 'missing_linked', 'missing_unlinked') %}
+{% if can_edit() %}
 <form method="POST"
       action="{{ url_for('animals.auto_create_unmatched_data') }}">
     {{ csrf_only_form.csrf_token }}
+{% endif %}
 <div class="card shadow-sm">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">
@@ -133,14 +135,14 @@ Unmatched Data Files
             {% endif %}
         </h2>
         <div class="d-flex align-items-center gap-2">
-            {% if files %}
+            {% if files and can_edit() %}
                 <button type="submit"
                         class="btn btn-sm btn-outline-primary"
                         title="Create AnimalEvents for selected files using each file's first candidate animal.">
                     <i class="fas fa-magic"></i> Auto-create events
                 </button>
             {% endif %}
-            {% if show_bulk_delete and files %}
+            {% if show_bulk_delete and files and can_edit() %}
                 <button type="submit"
                         class="btn btn-sm btn-outline-danger"
                         formaction="{{ url_for('animals.delete_unmatched_data') }}"
@@ -156,11 +158,13 @@ Unmatched Data Files
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
+                    {% if can_edit() %}
                     <th style="width: 1%;">
                         <input type="checkbox" class="form-check-input"
                                onclick="document.querySelectorAll('input[name=data_ids]').forEach(cb => cb.checked = this.checked);"
                                aria-label="Select all">
                     </th>
+                    {% endif %}
                     <th>{{ sort_header('Data type', 'datatype') }}</th>
                     <th>Target</th>
                     <th>{{ sort_header('Location', 'name') }}</th>
@@ -172,10 +176,12 @@ Unmatched Data Files
             <tbody>
                 {% for f in files %}
                 <tr>
+                    {% if can_edit() %}
                     <td>
                         <input type="checkbox" class="form-check-input"
                                name="data_ids" value="{{ f.id }}">
                     </td>
+                    {% endif %}
                     <td><span class="badge bg-secondary">{{ f.datatype.name }}</span></td>
                     <td><span class="badge bg-info text-dark">{{ f.datatype.TARGET_LABEL }}</span></td>
                     <td><span class="small text-muted" title="{{ f.full_path }}">{{ f.relative_path }}</span></td>
@@ -263,5 +269,5 @@ Unmatched Data Files
     </div>
     {% endif %}
 </div>
-</form>
+{% if can_edit() %}</form>{% endif %}
 {% endblock %}

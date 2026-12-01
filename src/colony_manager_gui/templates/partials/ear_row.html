@@ -7,8 +7,10 @@
             data-bs-container="body"
             data-bs-trigger="hover"
             data-bs-content="<dl><dt>Cage</dt><dd>{{ ear.animal.cage.notes or 'No notes' }}</dd><dt>Animal</dt><dd>{{ ear.animal.notes or 'No notes' }}</dd><dt>Ear</dt><dd>{{ ear.notes or 'No notes' }}</dd></dl>"
+            {% if can_edit() %}
             hx-get="{{ url_for('histology.edit_ear_note_modal', ear_id=ear.id, hx_target='#ear-row-' ~ ear.id) }}"
             hx-target="#modalBody"
+            {% endif %}
         >
         <i class="fas fa-sticky-note"></i>
         </button>
@@ -36,6 +38,7 @@
         >
             <i class="fas fa-camera me-1"></i>{{ img_count }}
         </button>
+        {% if can_edit() %}
         <button type="button" class="btn btn-sm btn-icon"
                 hx-get="{{ url_for('histology.edit_ear_histology_modal', ear_id=ear.id, hx_target='#ear-row-' ~ ear.id) }}"
                 hx-target="#modalBody"><i class="fas fa-pencil"></i></button>
@@ -45,6 +48,7 @@
                 hx-target="#ear-row-{{ ear.id }}"
                 hx-swap="outerHTML swap:300ms"
                 hx-confirm="Delete ear {{ ear.animal.custom_id }} {{ ear.side }}? This cannot be undone."><i class="fas fa-trash"></i></button>
+        {% endif %}
         {% endif %}
     </td>
 </tr>

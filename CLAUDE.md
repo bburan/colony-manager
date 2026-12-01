@@ -98,6 +98,8 @@ Each domain (`animals`, `cages`, `breeding`, `histology`, `studies`, `auth`, `da
 
 Flask-Login gates every route by default via a global `before_request` hook (`check_login` in `colony_manager_gui/__init__.py`). Routes that must stay reachable while logged out opt out with the `@public` decorator (`auth_decorators.py`) rather than a maintained string allowlist. `User.is_admin()` (an `admin` boolean column) gates `/settings/*` in `routes/main.py`'s `before_request`.
 
+View-only accounts (`User.read_only`, e.g. veterinarians) are enforced in `check_login`: any non-GET request and any `*_modal` endpoint 403s, except the small allowlist `_READ_ONLY_WRITE_ENDPOINTS` (logout, change password, session-only display preferences). New self-registered and SSO-provisioned accounts start read-only. Templates hide add/edit/delete controls behind the `can_edit()` Jinja global (a global, not a context var, so macros imported without context see it) — wrap any new edit control in `{% if can_edit() %}`; `tests/test_read_only.py` fails if a page renders one for a viewer.
+
 A `User` carries **two independent credentials**, either or both of which may be present: `password_hash` (the local login form) and the `(oidc_issuer, oidc_subject)` pair (institutional SSO). `check_password` returns False rather than raising when the hash is NULL, so an SSO-provisioned account can't be reached through the password form. Never write code that treats "has no password" as "is not a real account", or "signed in" as "signed in locally".
 
 ### Single sign-on (OIDC)

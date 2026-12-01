@@ -52,6 +52,6 @@
              {% if conflict %}{% set rgb = conflict_rgb[conflict] %}box-shadow: 0 0 0 1px rgba({{ rgb }},0.9), 0 0 5px 2px rgba({{ rgb }},0.55);{% endif %}
              border-radius:3px; cursor:pointer; color:#fff; font-size:var(--fs-label);"
       title="{{ status_labels.get(status, status) }}{% if file_count %} — {{ file_count }} file(s){% endif %}{% if conflict %} — {{ conflict_titles[conflict] }}{% endif %}"
-      hx-get="{{ url_for('histology.edit_confocal_image_modal', image_id=img.id) }}"
-      hx-target="#modalBody">
+      {% if can_edit() %}hx-get="{{ url_for('histology.edit_confocal_image_modal', image_id=img.id) }}"
+      hx-target="#modalBody"{% endif %}>
 </span>

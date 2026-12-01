@@ -51,6 +51,7 @@
     </td>
     <td class="small text-muted">{{ f.rating_note or '' }}</td>
     <td class="text-end">
+        {% if can_edit() %}
         <button type="button" class="btn btn-sm btn-icon"
                 data-bs-toggle="tooltip" data-bs-placement="top"
                 title="Re-check rating status for this file"
@@ -58,5 +59,6 @@
                 hx-target="closest tr" hx-swap="outerHTML">
             <i class="fas fa-rotate"></i>
         </button>
+        {% endif %}
     </td>
 </tr>

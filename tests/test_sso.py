@@ -237,6 +237,7 @@ def test_auto_provision_creates_inactive_account(db_session):
     ).one()
     assert user.active is False
     assert user.admin is False
+    assert user.read_only is True
     assert user.oidc_subject == 'subject-abc-123'
     # SSO-only: no password hash, and the local form can't be used.
     assert user.has_password is False

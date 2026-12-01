@@ -57,11 +57,13 @@ Cages
 <div class="card shadow-sm">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">Cages</h2>
+        {% if can_edit() %}
         <button class="btn btn-sm btn-icon"
                 data-bs-toggle="tooltip"
                 data-bs-placement="top"
                 title="Add new cage"
                 hx-get="{{ url_for('cages.create_cage_modal') }}" hx-target="#modalBody"><span class="fa-icon-badge"><i class="fas fa-boxes"></i><i class="fas fa-plus fa-badge"></i></span></button>
+        {% endif %}
     </div>
     <div class="card-body">
         <table class="table table-hover align-middle mb-0 small">
@@ -99,10 +101,12 @@ Cages
                     <td>{{ cage.source_display }}</td>
                     <td>{{ cage.notes }}</td>
                     <td class="text-end">
+                        {% if can_edit() %}
                         <button type="button" class="btn btn-sm btn-icon"
                                 data-bs-toggle="tooltip" data-bs-placement="top" title="Edit cage"
                                 hx-get="{{ url_for('cages.edit_cage_details_modal', cage_id=cage.id) }}"
                                 hx-target="#modalBody"><i class="fas fa-pencil"></i></button>
+                        {% endif %}
                     </td>
                 </tr>
                 {% else %}

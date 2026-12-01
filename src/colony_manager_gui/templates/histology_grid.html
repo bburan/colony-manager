@@ -118,12 +118,14 @@ Histology Grid
                 {% set orphans = orphans_by_ear.get(ear.id, []) %}
                 <tr>
                     <td style="position: sticky; left: 0; background: #fff; white-space: nowrap;">
+                        {% if can_edit() %}
                         <button type="button" class="btn btn-sm p-0 me-1 text-muted"
                                 hx-get="{{ url_for('histology.edit_ear_histology_modal', ear_id=ear.id, hx_target='#histology-grid-reload') }}"
                                 hx-target="#modalBody"
                                 title="Edit ear">
                             <i class="fas fa-pencil fa-xs"></i>
                         </button>
+                        {% endif %}
                         <a href="{{ url_for('histology.view_ear', ear_id=ear.id) }}">
                             {{ ear.animal.custom_id }} {{ ear.side }}
                         </a>
